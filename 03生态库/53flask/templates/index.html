@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <title>首页</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        .nav {
+            background-color: #f0f0f0;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .nav a {
+            display: inline-block;
+            margin-right: 20px;
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            text-decoration: none;
+            border-radius: 3px;
+        }
+
+        .nav a:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>欢迎访问</h1>
+
+    <div class="nav">
+        <h2>导航菜单</h2>
+        <!-- 使用url_for()生成Blueprint中的路由URL -->
+        <!-- 'auth.login'表示auth Blueprint中的login函数 -->
+        <a href="{{ url_for('auth.login') }}">登录</a>
+        <a href="{{ url_for('auth.register') }}">注册</a>
+        <a href="{{ url_for('blog.list_posts') }}">博客列表</a>
+        <a href="{{ url_for('api.get_users') }}">API: 获取用户</a>
+    </div>
+
+    <p>这是一个使用Blueprint组织的Flask应用示例。</p>
+    <p>不同的功能被分离到不同的Blueprint中，代码更清晰、更易维护。</p>
+</body>
+
+</html>
