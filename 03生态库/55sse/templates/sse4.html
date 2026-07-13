@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>实时进度更新</title>
+    <style>
+        body {
+            font-family: Arial;
+            margin: 40px;
+        }
+
+        .progress-container {
+            width: 500px;
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background-color: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #4caf50;
+            width: 0%;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .status {
+            margin: 10px 0;
+            font-size: 18px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>实时进度更新演示</h1>
+    <button onclick="startTask()">开始任务</button>
+    <div class="progress-container">
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress">0%</div>
+        </div>
+    </div>
+    <div class="status" id="status">等待开始...</div>
+
+    <script>
+        // 定义 EventSource 变量，用于后续连接
+        let eventSource;
+
+        // 定义开始任务函数
+        function startTask() {
+            // 连接到进度更新 SSE 接口
+            eventSource = new EventSource('/progress');
+
+            // 监听自定义 progress 事件
+            eventSource.addEventListener('progress', function (e) {
+                // 解析数据为 JS 对象
+                const data = JSON.parse(e.data);
+                // 获取进度条 Dom
+                const progressBar = document.getElementById('progress');
+                // 设置进度宽度
+                progressBar.style.width = data.percent + '%';
+                // 显示进度百分比文本
+                progressBar.textContent = data.percent + '%';
+                // 设置当前状态信息
+                document.getElementById('status').textContent = data.message;
+            });
+
+            // 监听任务完成事件
+            eventSource.addEventListener('complete', function (e) {
+                // 解析数据
+                const data = JSON.parse(e.data);
+                // 显示完成状态
+                document.getElementById('status').textContent = data.message;
+                // 关闭 SSE 连接
+                eventSource.close();
+            });
+        }
+    </script>
+</body>
+
+</html>

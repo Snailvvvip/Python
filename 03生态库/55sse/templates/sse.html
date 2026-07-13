@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>SSE 演示</title>
+    <style>
+        /* 页面样式 */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        #status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .connected {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .disconnected {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            background-color: #007bff;
+            color: white;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        #messages {
+            border: 1px solid #ddd;
+            padding: 20px;
+            height: 400px;
+            overflow-y: auto;
+            margin-top: 20px;
+            background-color: #fafafa;
+        }
+
+        .message {
+            margin: 5px 0;
+            padding: 8px;
+            border-radius: 4px;
+            background-color: #e9ecef;
+        }
+
+        .message.info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .message.data {
+            background-color: #d4edda;
+            color: #155724;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Server-Sent Events 演示</h1>
+        <div id="status" class="disconnected">状态: 未连接</div>
+        <button onclick="connectSSE()">连接</button>
+        <button onclick="disconnectSSE()">断开</button>
+        <div id="messages"></div>
+    </div>
+
+    <script>
+        // 用于存储 EventSource 对象
+        let eventSource;
+
+        // 连接 SSE 服务器
+        function connectSSE() {
+            // 创建 EventSource 实例并连接到 /stream
+            eventSource = new EventSource('/stream');
+
+            // 监听连接成功事件
+            eventSource.onopen = function (e) {
+                updateStatus('已连接', 'connected');
+                addMessage('连接已建立', 'info');
+            };
+
+            // 监听收到服务端消息事件
+            eventSource.onmessage = function (e) {
+                // 显示收到的消息内容
+                addMessage('收到消息: ' + e.data, 'data');
+            };
+
+            // 监听连接错误事件，断线会自动重连
+            eventSource.onerror = function (e) {
+                updateStatus('连接错误', 'disconnected');
+                addMessage('连接错误，尝试重连...', 'info');
+            };
+        }
+
+        // 断开 SSE 连接
+        function disconnectSSE() {
+            if (eventSource) {
+                // 关闭 EventSource 连接
+                eventSource.close();
+                updateStatus('已断开', 'disconnected');
+                addMessage('连接已关闭', 'info');
+            }
+        }
+
+        // 在页面添加一条消息
+        function addMessage(text, type) {
+            const messagesDiv = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message ' + type;
+            messageDiv.textContent = new Date().toLocaleTimeString() + ' - ' + text;
+            messagesDiv.appendChild(messageDiv);
+            // 自动滚动到消息底部
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        // 更新界面连接状态显示
+        function updateStatus(text, className) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = '状态: ' + text;
+            statusDiv.className = className;
+        }
+    </script>
+</body>
+
+</html>
