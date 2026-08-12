@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}匹配报告 — 职策 AI{% endblock %}
+
+{% block content %}
+<div class="page-card page-card-wide report-page">
+    {% include "partials/steps.html" %}
+
+    <div class="report-top">
+        <div class="score-card">
+            <div class="score-ring {{ score_tier }}" style="--score: {{ result.score }}">
+                <div class="score-value {{ score_tier }}">{{ result.score }}<span>/100</span></div>
+            </div>
+            <p class="score-label">匹配度</p>
+        </div>
+
+        <div class="recommend-card {{ recommend_class }}">
+            <div class="recommend-badge">{{ recommend_label }}</div>
+            <p class="recommend-reason">{{ result.recommend_reason }}</p>
+        </div>
+    </div>
+
+    <section class="report-section">
+        <h2>硬门槛匹配</h2>
+        <div class="table-wrap">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>项目</th>
+                        <th>要求</th>
+                        <th>匹配</th>
+                        <th>说明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% set hr = result.hard_requirements or {} %}
+                    {% for key, label in [('experience','经验'),('education','学历'),('city','城市'),('salary','薪资')] %}
+                    {% set item = hr.get(key, {}) %}
+                    <tr>
+                        <td>{{ label }}</td>
+                        <td>{{ item.get('required', '-') }}</td>
+                        <td>
+                            {% if item.get('match') is sameas true %}
+                            <span class="tag tag-green">匹配</span>
+                            {% elif item.get('match') is sameas false %}
+                            <span class="tag tag-red">不匹配</span>
+                            {% else %}
+                            <span class="tag tag-orange">未提及</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ item.get('note') or '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="report-section">
+        <h2>技能匹配</h2>
+        {% set skills = result.skills or {} %}
+        <div class="skill-group">
+            <h3>匹配技能</h3>
+            <div class="tag-list">
+                {% for s in skills.get('matched', []) %}
+                <span class="tag tag-green">{{ s }}</span>
+                {% else %}
+                <span class="muted">无</span>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="skill-group">
+            <h3>缺失技能</h3>
+            <div class="tag-list">
+                {% for s in skills.get('missing', []) %}
+                <span class="tag tag-red">{{ s }}</span>
+                {% else %}
+                <span class="muted">无</span>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="skill-group">
+            <h3>加分技能</h3>
+            <div class="tag-list">
+                {% for s in skills.get('bonus', []) %}
+                <span class="tag tag-blue">{{ s }}</span>
+                {% else %}
+                <span class="muted">无</span>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <section class="report-section">
+        <div class="section-head">
+            <h2>简历改写建议</h2>
+            <button type="button" class="btn btn-outline btn-sm" id="copy-all-edits">复制全部</button>
+        </div>
+        <div class="edit-list">
+            {% for edit in result.resume_edits %}
+            <div class="edit-item">
+                <div class="edit-head">
+                    <strong>{{ edit.section }}</strong>
+                    <button type="button" class="btn btn-outline btn-sm copy-edit">复制改后</button>
+                </div>
+                <p class="edit-label">原文</p>
+                <p class="edit-text">{{ edit.original }}</p>
+                <p class="edit-label">建议改为</p>
+                <p class="edit-text edit-suggested">{{ edit.suggested }}</p>
+                <p class="edit-reason">理由：{{ edit.reason }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    {% set lp = result.learning_path or {} %}
+    {% if lp.get('needed') and lp.get('items') %}
+    <section class="report-section">
+        <h2>学习路径（提升建议）</h2>
+        <div class="learning-list">
+            {% for item in lp.get('items', []) %}
+            <div class="learning-item">
+                <div class="learning-title">{{ item.skill }} · 优先级 {{ item.priority }}</div>
+                <p>预计 {{ item.estimated_weeks }} 周</p>
+                {% if item.resources %}
+                <p class="learning-resources">资源：{{ item.resources | join('、') }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <p class="disclaimer">AI 分析结果仅供参考，不构成投递建议或录用承诺。请结合个人判断做出决策。</p>
+
+    <div class="report-actions">
+        <a href="{{ url_for('jd.input', fresh=1) }}" class="btn btn-outline">分析下一个 JD</a>
+        <a href="{{ url_for('resume.upload') }}" class="btn btn-primary">重新上传简历</a>
+    </div>
+
+    <p class="report-meta">分析编号 #{{ analysis.id }} · {{ analysis.created_at|localtime }}</p>
+</div>
+{% endblock %}

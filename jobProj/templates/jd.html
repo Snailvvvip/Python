@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}输入 JD — 职策 AI{% endblock %}
+
+{% block content %}
+<div class="page-card page-card-wide">
+    {% include "partials/steps.html" %}
+
+    <div class="page-head">
+        <h1>输入职位描述（JD）</h1>
+        <p>支持粘贴文本或招聘链接，当前简历：{{ resume.filename }}</p>
+    </div>
+
+    <div class="jd-tabs">
+        <a href="{{ url_for('jd.input', tab='text') }}"
+            class="jd-tab {% if active_tab == 'text' %}is-active{% endif %}">粘贴文本</a>
+        <a href="{{ url_for('jd.input', tab='link') }}"
+            class="jd-tab {% if active_tab == 'link' %}is-active{% endif %}">粘贴链接</a>
+    </div>
+
+    <div class="jd-layout">
+        <div class="jd-main">
+            {% if active_tab == 'text' %}
+            <form method="post" action="{{ url_for('jd.input') }}">
+                <input type="hidden" name="action" value="analyze">
+                <label class="field-label" for="jd-text">JD 全文</label>
+                <textarea id="jd-text" name="jd_text" class="jd-textarea" maxlength="{{ max_jd_length }}"
+                    placeholder="请粘贴职位描述（JD）全文...">{{ jd_text }}</textarea>
+                <div class="jd-counter">
+                    <span id="jd-char-count">{{ jd_text|length }}</span> / {{ max_jd_length }}
+                </div>
+                <button type="submit" class="btn btn-primary btn-block btn-next" data-loading-text="准备分析...">🚀
+                    开始分析</button>
+            </form>
+            {% else %}
+            <form method="post" action="{{ url_for('jd.input') }}">
+                <input type="hidden" name="action" value="parse_url">
+                <label class="field-label" for="jd-url">智联招聘职位链接</label>
+                <input id="jd-url" type="url" name="jd_url" class="jd-url-input" value="{{ jd_url }}"
+                    placeholder="https://www.zhaopin.com/jobdetail/xxx.htm">
+                <p class="field-hint">示例：https://www.zhaopin.com/jobdetail/CCL1525384510J40948598308.htm</p>
+                <p class="field-hint">使用 DrissionPage 打开 Chrome 解析，首次可能需 10–20 秒；若触发安全验证请改粘贴文本。</p>
+                <button type="submit" class="btn btn-primary btn-block" data-loading-text="解析中，请稍候...">解析链接</button>
+            </form>
+
+            {% if jd_text %}
+            <div class="parsed-preview">
+                <div class="parsed-preview-head">
+                    <strong>解析结果预览</strong>
+                    <a href="{{ url_for('jd.input', tab='text') }}">编辑文本 →</a>
+                </div>
+                <pre>{{ jd_text[:500] }}{% if jd_text|length > 500 %}...{% endif %}</pre>
+                <form method="post" action="{{ url_for('jd.input') }}">
+                    <input type="hidden" name="action" value="analyze">
+                    <button type="submit" class="btn btn-primary btn-block btn-next" data-loading-text="准备分析...">🚀
+                        开始分析</button>
+                </form>
+            </div>
+            {% endif %}
+            {% endif %}
+
+            <a href="{{ url_for('resume.upload') }}" class="btn btn-outline btn-back">← 返回上传简历</a>
+        </div>
+
+        <aside class="jd-aside">
+            <div class="aside-card">
+                <h3>粘贴链接说明</h3>
+                <p>在招聘网站打开职位详情页，复制浏览器地址栏链接粘贴到左侧。</p>
+                <p>若解析失败，请切换到「粘贴文本」手动复制 JD 内容。</p>
+                <ul>
+                    <li>使用 DrissionPage + Chrome 解析</li>
+                    <li>解析约 10–20 秒，可能触发安全验证</li>
+                </ul>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // 获取 id 为 "jd-text" 的 textarea 元素
+    const textarea = document.getElementById("jd-text");
+    // 获取 id 为 "jd-char-count" 的字符计数显示元素
+    const counter = document.getElementById("jd-char-count");
+    // 如果 textarea 和 counter 都存在
+    if (textarea && counter) {
+        // 定义更新计数的函数，将 textarea 的字符长度赋值给 counter 的文本
+        const updateCount = () => { counter.textContent = textarea.value.length; };
+        // 监听 textarea 的输入事件，内容变动时调用 updateCount 更新计数
+        textarea.addEventListener("input", updateCount);
+        // 页面加载时立即执行一次计数更新
+        updateCount();
+    }
+</script>
+{% endblock %}

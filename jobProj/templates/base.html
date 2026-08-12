@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}职策{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="{{ url_for('resume.upload') }}" class="logo">
+                <span class="logo-icon">◎</span> 职策 AI
+            </a>
+            <nav class="header-nav">
+                <span class="header-tagline">简历 × JD 匹配分析</span>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        {% include "partials/flash.html" %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

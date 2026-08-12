@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}上传简历 — 职策{% endblock %}
+
+{% block content %}
+<div class="page-card">
+    {% include "partials/steps.html" %}
+
+    <div class="page-head">
+        <h1>上传你的简历</h1>
+        <p>支持 PDF、DOCX 格式，文件大小不超过 10 MB</p>
+    </div>
+
+    <form class="upload-form" method="post" enctype="multipart/form-data" action="{{ url_for('resume.upload') }}">
+        <label class="upload-zone" id="upload-zone" for="resume-input">
+            <div class="upload-icon">☁</div>
+            <p class="upload-title">点击选择文件或拖拽到此处上传</p>
+            <p class="upload-hint">支持 PDF、DOCX 格式</p>
+            <span class="btn btn-outline">选择文件</span>
+            <input id="resume-input" type="file" name="resume"
+                accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                hidden>
+        </label>
+        <p class="selected-file" id="selected-file-name"></p>
+        <button type="submit" class="btn btn-primary btn-block" data-loading-text="上传中...">上传简历</button>
+    </form>
+
+    {% if resume %}
+    <div class="uploaded-file">
+        <div class="file-icon">📄</div>
+        <div class="file-info">
+            <div class="file-name">{{ resume.filename }}</div>
+            <div class="file-meta">已解析 {{ (resume.text_content or '')|length }} 字</div>
+        </div>
+        <span class="badge badge-success">上传成功</span>
+    </div>
+
+    <a href="{{url_for('jd.input')}}" class="btn btn-primary btn-block btn-next">
+        下一步：输入 JD →
+    </a>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // 获取文件输入框元素
+    const input = document.getElementById("resume-input");
+    // 获取拖拽区域元素
+    const zone = document.getElementById("upload-zone");
+    // 获取显示已选文件名称的标签
+    const label = document.getElementById("selected-file-name");
+
+    // 设置已选中的文件信息
+    function setSelectedFile(file) {
+        // 如果没有文件则直接返回
+        if (!file) return;
+        // 获取文件的扩展名并转为小写
+        const ext = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
+        // 如果文件扩展名不是.pdf或.docx则提示并返回
+        if (![".pdf", ".docx"].includes(ext)) {
+            window.appShowToast?.("仅支持 PDF、DOCX 格式");
+            return;
+        }
+        // 显示已选择的文件名
+        label.textContent = "已选择：" + file.name;
+    }
+
+    // 监听文件选择变化事件
+    input?.addEventListener("change", () => {
+        // 如果有文件被选中，则调用setSelectedFile设置
+        if (input.files?.[0]) setSelectedFile(input.files[0]);
+    });
+
+    // 监听拖拽到拖拽区域的事件
+    zone?.addEventListener("dragover", (e) => {
+        // 阻止默认行为（防止浏览器打开文件）
+        e.preventDefault();
+        // 给拖拽区域加上高亮样式
+        zone.classList.add("is-dragover");
+    });
+
+    // 监听拖拽离开拖拽区域的事件
+    zone?.addEventListener("dragleave", () => {
+        // 移除高亮样式
+        zone.classList.remove("is-dragover");
+    });
+
+    // 监听文件被拖拽放下到拖拽区域的事件
+    zone?.addEventListener("drop", (e) => {
+        // 阻止默认行为
+        e.preventDefault();
+        // 移除拖拽高亮
+        zone.classList.remove("is-dragover");
+        // 获取拖拽的文件
+        const file = e.dataTransfer?.files?.[0];
+        // 如果没有文件或input为空则返回
+        if (!file || !input) return;
+        // 创建DataTransfer对象，用于设置input的files
+        const dt = new DataTransfer();
+        // 将文件添加到DataTransfer中
+        dt.items.add(file);
+        // 设置input的文件为拖拽选择的文件
+        input.files = dt.files;
+        // 设置已选择文件的显示
+        setSelectedFile(file);
+    });
+</script>
+{% endblock %}

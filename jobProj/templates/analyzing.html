@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}分析中 — 职策{% endblock %}
+
+{% block content %}
+<div class="page-card analyzing-card">
+    {% include "partials/steps.html" %}
+
+    <div class="analyzing-body">
+        <div class="analyzing-icon analyzing-spin">⏳</div>
+        <h1>系统正在分析中，请稍候...</h1>
+        <p class="analyzing-hint">预计需要 20–40 秒，请勿关闭页面</p>
+        <p class="analyzing-meta">JD 预览：{{ jd_preview }}</p>
+
+        <ul class="analyzing-steps">
+            <li class="is-done"><span>✓</span> 解析简历内容</li>
+            <li class="is-done"><span>✓</span> 提取 JD 关键信息</li>
+            <li class="is-active"><span>◌</span> 匹配度计算</li>
+            <li class="is-active"><span>◌</span> 生成改写建议</li>
+            <li><span>○</span> 生成学习路径</li>
+        </ul>
+
+        <form id="analyze-form" method="post" action="{{url_for('analyze.run')}}"></form>
+        <p class="analyzing-status">正在分析，请耐心等待...</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.getElementById("analyze-form")?.submit();
+</script>
+{% endblock %}

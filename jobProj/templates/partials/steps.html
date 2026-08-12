@@ -1,0 +1,21 @@
+<nav class="steps" aria-label="流程步骤">
+    <div class="step {% if current_step == 1 %}is-active{% elif current_step > 1 %}is-done{% endif %}">
+        <span class="step-num">{% if current_step > 1 %}✓{% else %}1{% endif %}</span>
+        <span class="step-label">上传简历</span>
+    </div>
+    <div class="step-line {% if current_step > 1 %}is-done{% endif %}"></div>
+    <div class="step {% if current_step == 2 %}is-active{% elif current_step > 2 %}is-done{% endif %}">
+        <span class="step-num">{% if current_step > 2 %}✓{% else %}2{% endif %}</span>
+        <span class="step-label">输入 JD</span>
+    </div>
+    <div class="step-line {% if current_step > 2 %}is-done{% endif %}"></div>
+    <div class="step {% if current_step == 3 %}is-active{% elif current_step > 3 %}is-done{% endif %}">
+        <span class="step-num">{% if current_step > 3 %}✓{% else %}3{% endif %}</span>
+        <span class="step-label">AI 分析</span>
+    </div>
+    <div class="step-line {% if current_step > 3 %}is-done{% endif %}"></div>
+    <div class="step {% if current_step == 4 %}is-active{% elif current_step > 4 %}is-done{% endif %}">
+        <span class="step-num">{% if current_step > 4 %}✓{% else %}4{% endif %}</span>
+        <span class="step-label">查看报告</span>
+    </div>
+</nav>
